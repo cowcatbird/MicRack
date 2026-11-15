@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MicRack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="io">
+      <header class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="9" y="3" width="14" height="20" rx="7" fill="var(--ink)"/>
+          <path d="M12 9h8M12 13h8M12 17h8" stroke="var(--plate)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M6 15a10 10 0 0 0 20 0M16 25v4M11 29h10" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h1>MicRack</h1>
+      </header>
+
+      <section class="io-card">
+        <h2>Microphone</h2>
+        <select id="input-select" aria-label="Microphone"></select>
+        <div class="io-row">
+          <div class="meter" id="in-meter" role="meter" aria-label="Microphone level"><i></i><b></b></div>
+          <div id="in-gain"></div>
+        </div>
+      </section>
+
+      <section class="io-card">
+        <h2>Send to</h2>
+        <select id="output-select" aria-label="Send processed audio to"></select>
+        <p class="hint" id="cable-hint"></p>
+        <div class="io-row">
+          <div class="meter" id="out-meter" role="meter" aria-label="Output level"><i></i><b></b></div>
+          <div id="out-gain"></div>
+        </div>
+        <button class="pill" id="mute-btn" aria-pressed="false">Mute</button>
+      </section>
+
+      <section class="io-card">
+        <label class="switch">
+          <input type="checkbox" id="monitor-toggle">
+          <span class="track"></span>
+          Listen to yourself
+        </label>
+        <select id="monitor-select" aria-label="Listen on"></select>
+        <p class="hint">Use headphones, or your speakers will feed back into the mic.</p>
+      </section>
+
+      <section class="io-card racks">
+        <h2>Racks</h2>
+        <ul id="rack-list"></ul>
+        <form id="save-rack">
+          <input id="rack-name" placeholder="Name this rack" maxlength="60" aria-label="Rack name">
+          <button class="pill" type="submit">Save</button>
+        </form>
+      </section>
+
+      <footer class="status">
+        <span id="cpu">CPU –</span>
+        <span id="latency">Delay –</span>
+        <button class="link" id="rescan">Rescan devices</button>
+      </footer>
+    </aside>
+
+    <main class="chain-wrap">
+      <div class="banner" id="banner" hidden></div>
+      <div class="terminal top"><span class="dot"></span><span id="term-in">Microphone</span></div>
+      <ol class="chain" id="chain"></ol>
+      <div class="adder" id="adder">
+        <button class="add-btn" id="add-btn" aria-expanded="false">
+          <span class="plus" aria-hidden="true">+</span> Add effect
+        </button>
+        <div class="add-menu" id="add-menu" hidden>
+          <div class="add-col">
+            <h3>Built in</h3>
+            <ul id="builtin-list"></ul>
+          </div>
+          <div class="add-col">
+            <h3>Your VST3 plugins</h3>
+            <input id="vst-filter" placeholder="Filter plugins" aria-label="Filter plugins">
+            <ul id="vst-list" class="vst-list"></ul>
+            <button class="pill" id="browse-vst">Browse for a .vst3…</button>
+          </div>
+        </div>
+      </div>
+      <div class="terminal bottom"><span class="dot"></span><span id="term-out">Output</span></div>
+    </main>
+  </div>
+  <dialog class="setup" id="setup" aria-labelledby="setup-title">
+    <div class="setup-steps" id="setup-steps">
+      <h2 id="setup-title">Set up a virtual microphone</h2>
+      <p>Other apps can only choose microphones Windows knows about. VB-CABLE is a free driver
+        that adds one, and MicRack sends your processed voice into it.</p>
+      <ol class="steps">
+        <li id="step-download">
+          <strong>Download VB-CABLE</strong>
+          <button class="pill" id="setup-download">Open download page</button>
+        </li>
+        <li>
+          <strong>Install the driver</strong>
+          <span>Unzip the download, right-click <b>VBCABLE_Setup_x64.exe</b>, choose
+            <b>Run as administrator</b>, then click <b>Install Driver</b>.</span>
+        </li>
+        <li>
+          <strong>Come back here</strong>
+          <span class="wait" id="setup-wait">MicRack is watching for the cable and will connect it on its own.</span>
+        </li>
+      </ol>
+      <div class="setup-foot">
+        <button class="link" id="setup-cancel">I don't want a virtual mic</button>
+        <button class="pill" id="setup-close">Close</button>
+      </div>
+    </div>
+    <div class="setup-done" id="setup-done" hidden>
+      <h2>Your virtual microphone is ready</h2>
+      <p id="setup-done-text"></p>
+      <div class="tip">
+        <strong>Optional: give it a clearer name</strong>
+        <span>In the Sound panel, right-click <b>CABLE Output</b>, choose <b>Properties</b>, and rename
+          it to something like <b>MicRack Microphone</b>. Other apps will show that name.</span>
+        <button class="pill" id="setup-sound">Open Sound panel</button>
+      </div>
+      <div class="setup-foot">
+        <span></span>
+        <button class="pill primary" id="setup-finish">Done</button>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
