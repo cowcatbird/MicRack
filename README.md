@@ -4,10 +4,25 @@ Live effects for your microphone. MicRack takes your mic, runs it through a
 chain of effects, and sends the result to a virtual microphone that Discord,
 Zoom, OBS or any other app can use.
 
-## Start it
+## Download
+
+Grab `MicRack-<version>-windows-x64.zip` from the
+[latest release](https://github.com/cowcatbird/MicRack/releases/latest), unzip it, and run
+`MicRack.exe`. No Python needed. The app isn't code-signed, so Windows may warn you the first
+time: click **More info → Run anyway**.
+
+## Run from source
 
 1. First time only: double-click `setup.bat` (needs Python 3.10+).
 2. Double-click `MicRack.bat`.
+
+## Make a release
+
+1. Bump `__version__` in `micrack/__init__.py` and add a `## vX.Y.Z` section to `CHANGELOG.md`.
+2. Commit, then tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
+
+GitHub Actions builds `MicRack.exe` and publishes the release with the zip attached.
+To build locally instead: `pip install pyinstaller` then `python -m PyInstaller MicRack.spec`.
 
 ## Use it as a microphone in other apps
 

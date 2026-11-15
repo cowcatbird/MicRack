@@ -104,11 +104,14 @@ class VSTPlugin(Effect):
         """Show the plugin's own window in a helper process and mirror its state back."""
         if self.editor and self.editor.poll() is None:
             return
-        script = os.path.join(os.path.dirname(os.path.dirname(__file__)), "vst_editor.py")
+        if getattr(sys, "frozen", False):        # packaged MicRack.exe
+            cmd = [sys.executable, "--vst-editor", self.path]
+        else:
+            script = os.path.join(os.path.dirname(os.path.dirname(__file__)), "vst_editor.py")
+            cmd = [sys.executable, script, self.path]
         flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-        self.editor = subprocess.Popen(
-            [sys.executable, script, self.path], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            text=True, creationflags=flags)
+        self.editor = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                       text=True, creationflags=flags)
         self.editor.stdin.write(base64.b64encode(self.plugin.raw_state).decode() + "\n")
         self.editor.stdin.flush()
 
