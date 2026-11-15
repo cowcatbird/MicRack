@@ -10,6 +10,28 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def unblock_bundle():
+    """Clear Windows' "downloaded from the internet" mark from our own DLLs.
+
+    Files unzipped from a browser download inherit that mark, and .NET then
+    refuses to load pywebview's DLLs, so the window never opens.
+    """
+    if not getattr(sys, "frozen", False) or os.name != "nt":
+        return
+    for dirpath, _, files in os.walk(os.path.dirname(sys.executable)):
+        for f in files:
+            if f.lower().endswith((".dll", ".exe", ".pyd")):
+                try:
+                    os.remove(os.path.join(dirpath, f) + ":Zone.Identifier")
+                except OSError:
+                    pass
+
+
+def show_error(text):
+    import ctypes
+    ctypes.windll.user32.MessageBoxW(None, text, "MicRack can't start", 0x10)
+
+
 def main():
     import webview
     from micrack import __version__
@@ -32,4 +54,13 @@ if __name__ == "__main__":
         from micrack.vst_editor import main as editor_main
         editor_main(sys.argv[2])
     else:
-        main()
+        unblock_bundle()
+        try:
+            main()
+        except RuntimeError as e:
+            if "Python.Runtime" not in str(e):
+                raise
+            show_error(
+                "Windows blocked some of MicRack's files because they came from a download.\n\n"
+                "Move the MicRack folder somewhere you can write to (like Documents), or right-click "
+                "the downloaded zip, choose Properties, tick Unblock, and unzip it again.")

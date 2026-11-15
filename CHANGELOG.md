@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1
+
+- Fix: MicRack crashed on startup ("Failed to resolve Python.Runtime.Loader.Initialize") when the zip was
+  downloaded with a browser and unzipped with Explorer. Windows marks those files as "from the internet" and
+  .NET refused to load them; MicRack now clears that mark from its own files when it starts.
+
 ## v0.1.0
 
 First release.
